@@ -1,0 +1,88 @@
+project:
+  name: adaptive-dpr-nq-retriever
+  title: Adaptive Hard-Negative Curriculum for DPR Retrieval on Natural Questions
+
+paths:
+  raw_data_dir: data/raw
+  processed_data_dir: data/processed
+  artifacts_dir: artifacts
+  checkpoints_dir: artifacts/checkpoints
+  indexes_dir: artifacts/indexes
+
+runtime:
+  seed: 42
+  deterministic: true
+  cudnn_benchmark: false
+  use_cuda: true
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  max_train_queries: 2000
+  max_dev_queries: 500
+  max_test_queries: 500
+  max_corpus_passages: 15000
+
+model:
+  query_encoder: facebook/dpr-question_encoder-single-nq-base
+  ctx_encoder: facebook/dpr-ctx_encoder-single-nq-base
+  max_length: 256
+  encoder:
+    type: dpr
+    model_name: facebook/dpr-question_encoder-single-nq-base
+    max_length: 256
+
+training:
+  batch_size: 16
+  max_steps: 200
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  temperature: 0.05
+  curriculum:
+    phases:
+      - name: inbatch
+        fraction: 0.34
+      - name: static_hard
+        fraction: 0.33
+      - name: adversarial_hard
+        fraction: 0.33
+
+evaluation:
+  splits: [dev, test]
+  topk: 100
+  reader_topk: 20
+  encode_batch_size: 64
+  recall20_target: 0.5
+  bootstrap_trials: 1000
+  dense_index:
+    backend: flat
+
+experiments:
+  baseline_bm25:
+    kind: bm25
+    description: BM25 lexical retrieval baseline on NQ passages
+
+  baseline_vanilla_dpr:
+    kind: dense
+    description: Pretrained DPR (facebook/dpr-*-single-nq-base) without fine-tuning
+    training_mode: pretrained
+    shared_encoder: false
+    index_backend:
+      backend: flat
+
+  proposed_curriculum:
+    kind: dense
+    description: DPR fine-tuned with staged hard-negative curriculum
+    training_mode: curriculum
+    shared_encoder: false
+    index_backend:
+      backend: flat
+
+  ablation_inbatch_only:
+    kind: dense
+    description: DPR fine-tuned with in-batch negatives only (no hard negatives)
+    training_mode: inbatch_only
+    shared_encoder: false
+    index_backend:
+      backend: flat

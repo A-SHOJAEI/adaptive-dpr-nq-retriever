@@ -1,0 +1,172 @@
+{
+  "metadata": {
+    "device": "cuda",
+    "splits": [
+      "dev",
+      "test"
+    ],
+    "topk": 100,
+    "reader_topk": 20,
+    "corpus_size": 29537,
+    "train_queries": 2000,
+    "dev_queries": 500,
+    "test_queries": 500
+  },
+  "experiments": {
+    "baseline_bm25": {
+      "kind": "bm25",
+      "description": "BM25 lexical retrieval baseline",
+      "splits": {
+        "dev": {
+          "recall@5": 0.74,
+          "recall@20": 0.868,
+          "recall@50": 0.906,
+          "recall@100": 0.924,
+          "mrr@10": 0.5682690476190477,
+          "eligible_queries": 500,
+          "latency_p95_ms": 146.69620501081215,
+          "latency_avg_ms": 103.03444460115861,
+          "qps": 9.705492215452336,
+          "qa_em": 0.034,
+          "qa_f1": 0.07463174603174604
+        },
+        "test": {
+          "recall@5": 0.736,
+          "recall@20": 0.87,
+          "recall@50": 0.912,
+          "recall@100": 0.924,
+          "mrr@10": 0.573115873015873,
+          "eligible_queries": 500,
+          "latency_p95_ms": 153.91843499819515,
+          "latency_avg_ms": 103.4350218004547,
+          "qps": 9.667905343793372,
+          "qa_em": 0.034,
+          "qa_f1": 0.060868398268398266
+        }
+      },
+      "systems": {
+        "index_memory_mb": 17.712841987609863
+      }
+    },
+    "baseline_vanilla_dpr": {
+      "kind": "dense",
+      "description": "Pretrained DPR (facebook/dpr-*-single-nq-base) without fine-tuning",
+      "training_mode": "pretrained",
+      "shared_encoder": false,
+      "splits": {
+        "dev": {
+          "recall@5": 0.95,
+          "recall@20": 0.978,
+          "recall@50": 0.988,
+          "recall@100": 0.992,
+          "mrr@10": 0.8556325396825397,
+          "eligible_queries": 500,
+          "latency_p95_ms": 2.8580399928614497,
+          "latency_avg_ms": 2.195482200360857,
+          "qps": 455.4808050074998,
+          "qa_em": 0.078,
+          "qa_f1": 0.13956190476190478
+        },
+        "test": {
+          "recall@5": 0.952,
+          "recall@20": 0.98,
+          "recall@50": 0.984,
+          "recall@100": 0.99,
+          "mrr@10": 0.8526746031746031,
+          "eligible_queries": 500,
+          "latency_p95_ms": 2.8398550202837205,
+          "latency_avg_ms": 2.1000206010066904,
+          "qps": 476.185804806214,
+          "qa_em": 0.096,
+          "qa_f1": 0.15513809523809524
+        }
+      },
+      "systems": {
+        "index_memory_mb": 86.53422260284424,
+        "index_backend": "flat"
+      }
+    },
+    "proposed_curriculum": {
+      "kind": "dense",
+      "description": "DPR fine-tuned with staged hard-negative curriculum",
+      "training_mode": "curriculum",
+      "shared_encoder": false,
+      "splits": {
+        "dev": {
+          "recall@5": 0.944,
+          "recall@20": 0.976,
+          "recall@50": 0.988,
+          "recall@100": 0.99,
+          "mrr@10": 0.8655738095238096,
+          "eligible_queries": 500,
+          "latency_p95_ms": 2.8552199990372173,
+          "latency_avg_ms": 2.0994109992170706,
+          "qps": 476.3240739297489,
+          "qa_em": 0.088,
+          "qa_f1": 0.1540730158730159
+        },
+        "test": {
+          "recall@5": 0.948,
+          "recall@20": 0.974,
+          "recall@50": 0.988,
+          "recall@100": 0.99,
+          "mrr@10": 0.8718571428571429,
+          "eligible_queries": 500,
+          "latency_p95_ms": 2.7090549847343923,
+          "latency_avg_ms": 1.9363140001660213,
+          "qps": 516.4451632918314,
+          "qa_em": 0.11,
+          "qa_f1": 0.17563333333333336
+        }
+      },
+      "systems": {
+        "index_memory_mb": 86.53422260284424,
+        "index_backend": "flat"
+      }
+    },
+    "ablation_inbatch_only": {
+      "kind": "dense",
+      "description": "DPR fine-tuned with in-batch negatives only (no hard negatives)",
+      "training_mode": "inbatch_only",
+      "shared_encoder": false,
+      "splits": {
+        "dev": {
+          "recall@5": 0.952,
+          "recall@20": 0.976,
+          "recall@50": 0.986,
+          "recall@100": 0.99,
+          "mrr@10": 0.8758857142857144,
+          "eligible_queries": 500,
+          "latency_p95_ms": 4.610915006196588,
+          "latency_avg_ms": 2.6719015998532996,
+          "qps": 374.26527984971636,
+          "qa_em": 0.092,
+          "qa_f1": 0.15513968253968252
+        },
+        "test": {
+          "recall@5": 0.96,
+          "recall@20": 0.98,
+          "recall@50": 0.984,
+          "recall@100": 0.988,
+          "mrr@10": 0.8819857142857143,
+          "eligible_queries": 500,
+          "latency_p95_ms": 3.4460800059605377,
+          "latency_avg_ms": 2.430177400528919,
+          "qps": 411.49259300261525,
+          "qa_em": 0.096,
+          "qa_f1": 0.15653333333333333
+        }
+      },
+      "systems": {
+        "index_memory_mb": 86.53422260284424,
+        "index_backend": "flat"
+      }
+    }
+  },
+  "comparisons": {
+    "proposed_vs_vanilla_recall20_dev": {
+      "delta": -0.0020000000000000018,
+      "p_value": 0.8651348651348651
+    }
+  }
+}
